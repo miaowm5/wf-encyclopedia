@@ -1,5 +1,4 @@
 <script>
-  import { Nav } from '../common'
   import store from '../store'
   import { Loading, TextImage } from '../ui'
   import StoryItem from './storyItem.svelte'
@@ -35,18 +34,18 @@
   >
   {#snippet content()}
     {#each showList as data}{#key data.id}
-      <Nav href={`/${data.id}`} route={store.route}>
+      <a href={`/${data.id}`}>
         <StoryItem data={data} />
-      </Nav>
+      </a>
     {/key}{/each}
     <Loading finish={loadDB.finish} error={loadDB.error}>
       {#each extraList as data}{#key data.id}
-        <Nav href={`/${data.id}`} route={store.route}>
+        <a href={`/${data.id}`}>
           <StoryItem data={data} />
-        </Nav>
+        </a>
       {/key}{/each}
       <div class="item">
-        <Nav href="/music" route={store.route}>
+        <a href="/music">
           <TextImage
             text={store.i18n("detail.music.allButton")}
             width={1000}
@@ -57,7 +56,7 @@
               size: '45px'
             }}
           />
-        </Nav>
+        </a>
       </div>
     </Loading>
   {/snippet}
