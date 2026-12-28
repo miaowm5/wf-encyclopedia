@@ -22,7 +22,7 @@
     tab={tab}
   />
 {:else if itemType === 'story'}
-  {@const hasGallery = item.subType === 'main' || extarGallery[item.eventID]}
+  {const hasGallery = $derived(item.subType === 'main' || extarGallery[item.eventID])}
   <BannerTitle data={item.banner} title={item.title} tab={tab} gallery={hasGallery} extra={extra} />
 {:else}
   <NormalTitle title={item.title} />

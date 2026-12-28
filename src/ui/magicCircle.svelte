@@ -3,7 +3,7 @@
   let { dialog = false, list = false } = $props()
 </script>
 
-<span class="main" class:dialog={dialog} class:list={list} style:background-image={`url('${cdn('cdn', 'ui/circle.png')}')`}></span>
+<span class={['main', { dialog, list }]} style:background-image={`url('${cdn('cdn', 'ui/circle.png')}')`}></span>
 
 <style>
   .main {

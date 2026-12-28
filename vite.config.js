@@ -114,8 +114,8 @@ export default defineConfig(({ mode })=>{
           ['app/dist/StarEncyclopedia-release.zip', 'dist/app/StarEncyclopedia-release.zip'],
         ];
         filesToCopy.forEach(([srcRelative, destRelative]) => {
-          const srcPath = path.resolve(__dirname, srcRelative);
-          const destPath = path.resolve(__dirname, destRelative);
+          const srcPath = path.resolve(import.meta.dirname, srcRelative);
+          const destPath = path.resolve(import.meta.dirname, destRelative);
           try {
             if (fs.existsSync(srcPath)) {
               fs.copyFileSync(srcPath, destPath);

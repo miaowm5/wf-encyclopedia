@@ -9,8 +9,7 @@
 
 <button
   onclick={disabled ? undefined : onclick}
-  class:ok={type === 'ok'}
-  class:cancel={type === 'cancel'}
+  class={{ ok: type === 'ok', cancel: type === 'cancel' }}
   disabled={disabled}
 >
   {@render children()}

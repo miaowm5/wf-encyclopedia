@@ -9,7 +9,7 @@
 <LazyLoad lazy={lazyLoad} load={()=>loadStart = true}>
   {#if !loadOver}{@render children?.()}{/if}
   {#if loadStart}
-    <img src={src} alt={alt ? alt : src} onload={()=>loadOver=true} class:loading={!loadOver}>
+    <img src={src} alt={alt ? alt : src} onload={()=>loadOver=true} class={{ loading: !loadOver }}>
   {/if}
 </LazyLoad>
 

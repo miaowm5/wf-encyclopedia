@@ -69,7 +69,7 @@
     <GalleryCharacter emotionList={emotionList} />
   {/if}
   {#snippet image(title, image)}
-    {@const url = cdn('cdn2', `fullshot/${image}.png`)}
+    {const url = $derived(cdn('cdn2', `fullshot/${image}.png`))}
     <Title>{title}</Title>
     <div class="image"
       style:background-image={`url(${cdn('cdn', 'ui/party_thumbnail_tile_bg_old.png')})`}>

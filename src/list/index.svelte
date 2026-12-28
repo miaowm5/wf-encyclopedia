@@ -61,14 +61,14 @@
       </Loading>
     {/if}
     {#if category !== null}
-      {@const text = store.i18n("list.categoryBack")}
+      {const text = $derived(store.i18n("list.categoryBack"))}
       <button onclick={()=>store.changeListCategory(null)} class="floatButton back">
         <img src={backSprite.src} alt={text}>
         {text}
       </button>
     {/if}
     {#if store.state.ui.page !== 'config'}
-      {@const text = store.i18n("list.categoryConfig")}
+      {const text = $derived(store.i18n("list.categoryConfig"))}
       <button onclick={()=>store.route.push('/config', true)} class="floatButton config">
         <img src={configSprite.src} alt={text}>
         {text}
