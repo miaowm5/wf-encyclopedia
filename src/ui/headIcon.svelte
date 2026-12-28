@@ -13,7 +13,7 @@
     lazyLoad = true,
   } = $props()
 
-  let lazyLoadStatus = $state(false)
+  let lazyLoadStatus = $state((()=>!lazyLoad)())
 
   let spriteHead = $state(null)
   let spriteRarity = $state(null)
@@ -47,9 +47,13 @@
       'cdn', headIconCache,
     )
   }
-  let finalHead = $state(null)
   $effect(()=>{
-    if (!spriteHead?.canvas){ finalHead = null; return }
+    if (!lazyLoadStatus){ return }
+    loadSprite()
+  })
+  let finalHead = $derived.by(()=>{
+    if (!lazyLoadStatus){ return null }
+    if (!spriteHead?.canvas){ return null }
     const canvas = document.createElement("canvas")
     const ctx = canvas.getContext("2d")
     canvas.width = 212
@@ -73,14 +77,32 @@
     if (spriteRarity?.canvas){
       ctx.drawImage(spriteRarity.canvas, 4, 180)
     }
+    return canvas
+  })
+  const draw = (finalHead)=>{
+    return (canvas)=>{
+      const ctx = canvas.getContext('2d')
+      canvas.width = finalHead.width
+      canvas.height = finalHead.height
+      ctx.drawImage(finalHead, 0, 0)
+    }
+  }
+  let finalHeadSrc = $state(null)
+  $effect(()=>{
+    if (!finalHead){ return }
+    if (!spriteElementFrame?.canvas){ return }
+    if (element && !spriteElement?.canvas){ return }
+    if (rarity && !spriteRarityFrame?.canvas){ return }
+    if (rarity && !spriteRarity?.canvas){ return }
     let url = null
     let cancel = false
-    canvas.toBlob((blob) => {
+    finalHead.toBlob((blob) => {
       if (cancel){ return }
       url = URL.createObjectURL(blob)
-      finalHead = url
+      finalHeadSrc = url
     })
     return ()=>{
+      finalHeadSrc = null
       cancel = true
       URL.revokeObjectURL(url)
     }
@@ -97,7 +119,7 @@
 </script>
 
 {#if !lazyLoadStatus}
-  <LazyLoad lazy={lazyLoad} load={()=>{ lazyLoadStatus = true; loadSprite() }} lazyTime={200}>
+  <LazyLoad lazy={lazyLoad} load={()=>{ lazyLoadStatus = true }} lazyTime={200}>
     <img class="frame" alt={name}
       src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
       style:aspect-ratio={showName ? "212/252" : "1/1"} />
@@ -106,7 +128,10 @@
 <div class="main"
   style:background-image={`url(${cdn('cdn', 'ui/party_thumbnail_tile_bg_old.png')})`}>
   {#if finalHead}
-    <img src={finalHead} alt={name}>
+    <div class="head">
+      <canvas {@attach draw(finalHead)} aria-label={name}></canvas>
+      {#if finalHeadSrc}<img src={finalHeadSrc} alt={name}>{/if}
+    </div>
   {:else}
     <TextImage
       text={name}
@@ -144,4 +169,18 @@
     max-width: 212px;
   }
   .main :global img, .main :global canvas{ width: 100% }
+  .head{
+    width: 100%;
+    display: block;
+    position: relative;
+  }
+  .head img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    z-index: 10;
+  }
 </style>

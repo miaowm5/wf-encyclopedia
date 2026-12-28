@@ -8,6 +8,7 @@ const emptyCanvas = (width = 1, height = 1)=>{
 }
 const empty = emptyCanvas(1, 1)
 const basic = emptyCanvas(570, 690)
+let srcCache = null
 
 const wrap = (backParam, frontParam, effectParam=[], cache, loadedParam = true)=>{
   const loaded = $derived.by(()=>typeof loadedParam === 'function' ? loadedParam() : loadedParam)
@@ -42,9 +43,13 @@ const wrap = (backParam, frontParam, effectParam=[], cache, loadedParam = true)=
       effectCanvas.forEach((eff)=>{ ctx.drawImage(eff.canvas, 0, 0) })
       return canvas
     }
-    return basic.canvas
+    return null
   })
-  const src = $derived(canvas.toDataURL("image/png"))
+  const src = $derived.by(()=>{
+    if (canvas){ return canvas.toDataURL("image/png") }
+    if (!srcCache){ srcCache = basic.canvas.toDataURL("image/png") }
+    return srcCache
+  })
 
   return { get src(){ return src } }
 }
