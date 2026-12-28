@@ -1,5 +1,4 @@
 <script>
-  import { Nav } from '../common'
   import store from '../store'
   import ListBanner from './listBanner.svelte'
 
@@ -20,12 +19,12 @@
   >
   {#snippet content()}
     {#each showList as data}
-      <Nav href={`/${data.id}`} route={store.route}>
+      <a href={`/${data.id}`}>
         <div class={['item', select === data.id && 'active']}>
           <p>{data.name[0]}</p>
           {#if data.name[1]}<p class="title">{data.name[1]}</p>{/if}
         </div>
-      </Nav>
+      </a>
     {/each}
   {/snippet}
   {#snippet banner()}

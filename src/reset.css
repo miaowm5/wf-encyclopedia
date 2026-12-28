@@ -59,6 +59,10 @@ body{
   background-color: #eaeaea;
   color: #444444;
 }
+a{
+  color: inherit;
+  text-decoration: none;
+}
 ::-webkit-scrollbar{height:8px;width:6px}
 ::-webkit-scrollbar-button,::-webkit-scrollbar-track{display:none}
 ::-webkit-scrollbar-thumb{background:#aaaaaa;border-radius:3px}

@@ -33,5 +33,6 @@ const routeData = (route)=>{
 }
 
 const route = new Route(routeData)
+route.createEventListener()
 
 export default route
