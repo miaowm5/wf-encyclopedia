@@ -1,5 +1,5 @@
 <script>
-  import { spriteSheet } from '../common'
+  import { spriteSheetAsync } from '../common'
   import LazyLoad from './lazyLoad.svelte'
   import spritesheetCache from './spritesheetCache.js'
 
@@ -14,11 +14,16 @@
   } = $props()
 
   let lazyLoadStatus = $state((()=>!lazyLoad)())
-
-  const sprite = $derived.by(()=>{
-    if (!lazyLoadStatus){ return null }
-    return spriteSheet(spritesheet, file, cdn, cache ? spritesheetCache : null)
+  let sprite = $state(null)
+  const load = ()=>{
+    if (sprite){ return }
+    sprite = spriteSheetAsync(()=>spritesheet, ()=>file, ()=>cdn, cache ? spritesheetCache : null)
+  }
+  $effect(()=>{
+    if (!lazyLoadStatus){ return }
+    load()
   })
+  $effect(()=>{ return ()=>sprite?.destroy() })
   const draw = (canvas)=>{
     const ctx = canvas.getContext('2d')
     canvas.width = sprite.canvas.width

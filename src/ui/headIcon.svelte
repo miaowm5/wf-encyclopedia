@@ -1,5 +1,5 @@
 <script>
-  import { spriteSheet, cdn } from '../common'
+  import { spriteSheetAsync, cdn } from '../common'
   import TextImage from './textImage.svelte'
   import LazyLoad from './lazyLoad.svelte'
   import headIconCache from './spritesheetCache.js'
@@ -15,45 +15,41 @@
 
   let lazyLoadStatus = $state((()=>!lazyLoad)())
 
-  const spriteHead = $derived.by(()=>{
-    if (!lazyLoadStatus){ return null }
-    return spriteSheet('head', file, 'cdn2')
-  })
-  const spriteRarity = $derived.by(()=>{
-    if (!rarity || !lazyLoadStatus){ return null }
-    const file = {
-      '5': 'rarity_five',
-      '4': 'rarity_four',
-      '3': 'rarity_three',
-      '2': 'rarity_two',
-      '1': 'rarity_one',
-    }[rarity]
-    if (!file){ return null }
-    return spriteSheet('res/icon', file, 'cdn', headIconCache)
-  })
-  const spriteRarityFrame = $derived.by(()=>{
-    if (!rarity || !lazyLoadStatus){ return null }
-    return spriteSheet('res/icon', `rarity_background${rarity}`, 'cdn', headIconCache)
-  })
-  const spriteElement = $derived.by(()=>{
-    if (!element || !lazyLoadStatus){ return null }
-    const file = {
-      '0': 'element_red_medium',
-      '1': 'element_blue_medium',
-      '2': 'element_yellow_medium',
-      '3': 'element_green_medium',
-      '4': 'element_white_medium',
-      '5': 'element_black_medium',
-    }[element]
-    if (!file){ return null }
-    return spriteSheet('res/icon', file, 'cdn', headIconCache)
-  })
-  const spriteElementFrame = $derived.by(()=>{
-    if (!lazyLoadStatus){ return null }
-    if (!element){
-      return spriteSheet('res/icon', 'character_face_empty_frame', 'cdn', headIconCache)
-    }
-    return spriteSheet('res/icon', 'character_face_frame', 'cdn', headIconCache)
+  let spriteHead = $state(null)
+  let spriteRarity = $state(null)
+  let spriteRarityFrame = $state(null)
+  let spriteElement = $state(null)
+  let spriteElementFrame = $state(null)
+  const loadSprite = ()=>{
+    spriteHead = spriteSheetAsync('head', ()=>file, 'cdn2')
+    spriteRarity = spriteSheetAsync('res/icon', ()=>{
+      return {
+        '5': 'rarity_five',
+        '4': 'rarity_four',
+        '3': 'rarity_three',
+        '2': 'rarity_two',
+        '1': 'rarity_one',
+      }[rarity]
+    }, 'cdn', headIconCache)
+    spriteRarityFrame = spriteSheetAsync('res/icon', ()=>rarity ? `rarity_background${rarity}` : null, 'cdn', headIconCache)
+    spriteElement = spriteSheetAsync('res/icon', ()=> {
+      return {
+        '0': 'element_red_medium',
+        '1': 'element_blue_medium',
+        '2': 'element_yellow_medium',
+        '3': 'element_green_medium',
+        '4': 'element_white_medium',
+        '5': 'element_black_medium',
+      }[element]
+    }, 'cdn', headIconCache)
+    spriteElementFrame = spriteSheetAsync(
+      'res/icon', ()=>`character_face_${element ? 'frame' : 'empty_frame'}`,
+      'cdn', headIconCache,
+    )
+  }
+  $effect(()=>{
+    if (!lazyLoadStatus){ return }
+    loadSprite()
   })
   let finalHead = $derived.by(()=>{
     if (!lazyLoadStatus){ return null }
@@ -109,6 +105,15 @@
       finalHeadSrc = null
       cancel = true
       URL.revokeObjectURL(url)
+    }
+  })
+  $effect(()=>{
+    return ()=>{
+      spriteHead?.destroy()
+      spriteRarity?.destroy()
+      spriteRarityFrame?.destroy()
+      spriteElement?.destroy()
+      spriteElementFrame?.destroy()
     }
   })
 </script>
