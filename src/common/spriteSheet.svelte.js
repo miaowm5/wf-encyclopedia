@@ -127,7 +127,7 @@ const wrap = (spritesheetParam, fileParam = null, cdnTypeParam='cdn', cache=null
   const load = async (spritesheet, file, cdn, cache, key, isCancel)=>{
     if (!key){ return }
     const sheetConfig = await loadConfig(spritesheet, cdn)
-    if (isCancel()){ return }
+    if (isCancel() || !sheetConfig){ return }
     const spriteConfig = sheetConfig[file.toLowerCase()]
     if (!spriteConfig){ return }
     const image = await loadImage(spritesheet, `${spriteConfig.image}?${sheetConfig.timestamp || ''}`, cdn)

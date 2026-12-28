@@ -110,19 +110,19 @@ const main = (characterParam, hasSpecialParam)=>{
   const character = $derived.by(characterParam)
   const hasSpecial = $derived.by(hasSpecialParam)
 
-  let cancelFunc = false
   let pixelData = $state(null)
 
   let image = spriteSheet('pixel_special', ()=>hasSpecial ? character : null, 'cdn2')
   let image2 = spriteSheet('pixel_normal', ()=>character, 'cdn2')
-  const load = async ()=>{
-    if (!character){ return }
-    const config = await loadConfig()
-    if (cancelFunc){ return }
-    if (!config){ return }
-    pixelData = config
-  }
-  load()
+  $effect(()=>{
+    if (!character || pixelData){ return }
+    let cancelled = false
+    loadConfig().then((config)=>{
+      if (cancelled || !config){ return }
+      pixelData = config
+    })
+    return ()=>{ cancelled = true }
+  })
 
   let config = $derived.by(()=>{
     if (!character || !pixelData || !pixelData[character]){ return null }
@@ -206,7 +206,6 @@ const main = (characterParam, hasSpecialParam)=>{
 
   let gifAbort = null
   onDestroy(()=>{
-    cancelFunc = true
     clearTimeout(timer)
     if (gifAbort){ gifAbort() }
   })
