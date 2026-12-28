@@ -1,5 +1,4 @@
 <script>
-  import { Nav } from '../common'
   import store from '../store'
   import { HeadIcon, RoundButton } from '../ui'
   import ListBanner from './listBanner.svelte'
@@ -84,7 +83,7 @@
   {#snippet content()}<div class="list">
     {#each showList as data}
       <span class="item">
-        <Nav href={`/${data.id}`} route={store.route}>
+        <a href={`/${data.id}`}>
           <HeadIcon
             file={data.item.type === 'npc' ? data.item.headID : data.extra[0]}
             name={data.name[0]}
@@ -92,7 +91,7 @@
             element={data.extra[3]}
             showName={true}
           />
-        </Nav>
+        </a>
       </span>
     {/each}</div>
   {/snippet}

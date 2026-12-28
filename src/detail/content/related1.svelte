@@ -1,6 +1,5 @@
 <script>
   import store from '../../store'
-  import { Nav } from '../../common'
   import { Title, HeadIcon } from '../../ui'
 
   const { data } = $props()
@@ -40,14 +39,14 @@
   <div class="tags">
     {#each list as item}
       <span class="tag">
-        <Nav href={`/${item.id}`} route={store.route}>
+        <a href={`/${item.id}`}>
           <HeadIcon
             name={item.name}
             file={item.head}
             rarity={item.rarity}
             element={item.element}
           />
-        </Nav>
+        </a>
       </span>
     {/each}
   </div>
