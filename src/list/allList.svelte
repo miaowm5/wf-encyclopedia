@@ -5,9 +5,9 @@
   const { list, select } = $props()
 
   const showList = $derived.by(()=>{
-    const filter = store.state.ui.allListFilter
+    const filter = store.state.ui.allListFilter.toLowerCase()
     return list.filter((data)=>{
-      const text = data.name[0] + data.name[1] || ''
+      const text = ((data.name[0] || '') + (data.name[1] || '')).toLowerCase()
       return text.includes(filter)
     })
   })

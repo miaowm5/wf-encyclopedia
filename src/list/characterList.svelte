@@ -58,8 +58,8 @@
         })
       }else if (type === 'text'){
         result = result.filter((data)=>{
-          const text = data.name[0] + data.name[1] || ''
-          return text.includes(filterInfo)
+          const text = ((data.name[0] || '') + (data.name[1] || '')).toLowerCase()
+          return text.includes(filterInfo.toLowerCase())
         })
       }
     })
