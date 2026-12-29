@@ -148,8 +148,9 @@ const updateRoute = (data)=>{
     if (data.type === 'character'){
       url += data.item
     }else if (data.type === 'main'){
-      url += data.item.slice(0, data.item.length - 3)
-      url += `/${data.item}`
+      const chapter = data.item.match(/^main_chapter_\d+/)?.[0]
+      if (!chapter){ return }
+      url += `${chapter}/${data.item}`
     }else if (data.type === 'event'){
       url += data.item.split('-').join('/')
     }else if (data.type === 'advent'){
