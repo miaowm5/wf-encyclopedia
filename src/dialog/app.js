@@ -1,4 +1,6 @@
 
+import isSafeRelativePath from '../common/filePath.js'
+
 const getLocalFile = async (dir, root='')=>{
   if (!root){ root = dir }
   let result = []
@@ -32,6 +34,9 @@ const calculateCRC32 = async (file)=>{
 const generateTask = (local, remote)=>{
   const download = []
   const remove = []
+  const invalid = [...Object.keys(local), ...Object.keys(remote)]
+    .find((file)=>!isSafeRelativePath(file))
+  if (invalid){ throw new Error(`Invalid file path: ${invalid}`) }
   Object.keys(local).forEach((file)=>{
     let localVersion = local[file]
     let remoteVersion = remote[file]

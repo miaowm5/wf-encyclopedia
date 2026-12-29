@@ -4,6 +4,7 @@
   import Frame from './frame.svelte'
   import Button from './button.svelte'
   import appLogic from './app.js'
+  import isSafeRelativePath from '../common/filePath.js'
 
   const dialogData = $derived(store.state.dialog.data)
 
@@ -24,7 +25,18 @@
       retry = false
       return { url: cdn(dialogData.target, 'version.json', true) }
     },
-    success: (data)=>{ task.remote = data; getLocalFile() },
+    success: (data)=>{
+      const invalid = Object.keys(data).find((file)=>!isSafeRelativePath(file))
+      if (invalid){
+        console.error(`Invalid file path in version.json: ${invalid}`)
+        status = 101
+        info = `Invalid file path in version.json: ${invalid}`
+        retry = true
+        return
+      }
+      task.remote = data
+      getLocalFile()
+    },
     fail: (e)=>{
       console.error(e)
       status = 101

@@ -74,7 +74,7 @@
     <div class="image"
       style:background-image={`url(${cdn('cdn', 'ui/party_thumbnail_tile_bg_old.png')})`}>
       <img src={url} alt={image} />
-      <RoundButton icon="full_size" onclick={()=>window.open(url)} />
+      <RoundButton icon="full_size" onclick={()=>window.open(url, '_blank', 'noopener,noreferrer')} />
     </div>
   {/snippet}
   {#if itemType === 'character'}

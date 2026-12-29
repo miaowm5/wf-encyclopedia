@@ -15,7 +15,7 @@
     info = ''
     for (let file of task.remove){
       info = file
-      await appLogic.removeFile(`cdn/${task.target}/${file}`)
+      await appLogic.removeFile(task.target, file)
     }
     status = 2
     let downloadFail = []

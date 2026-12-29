@@ -28,7 +28,7 @@
     {const url = $derived(cdn('cdn2', `orb/chapter${item.storyID}.png`))}
     <div class="image orb">
       <img src={url} alt={data ? data[0] : `${item.title}`} width="1080" height="1920" />
-      <RoundButton icon="full_size" onclick={()=>window.open(url)} />
+      <RoundButton icon="full_size" onclick={()=>window.open(url, '_blank', 'noopener,noreferrer')} />
     </div>
     <Loading finish={loadDB.finish && data} error={loadDB.error}>
       <div class="dialog">
@@ -43,7 +43,7 @@
       {const url = $derived(cdn('cdn2', `gallery/${image}`))}
       <div class="image gallery">
         <img src={url} alt={item.title} />
-        <RoundButton icon="full_size" onclick={()=>window.open(url)} />
+        <RoundButton icon="full_size" onclick={()=>window.open(url, '_blank', 'noopener,noreferrer')} />
       </div>
     {/each}
   {/if}
