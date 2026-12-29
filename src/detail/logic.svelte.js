@@ -67,10 +67,10 @@ const main = ()=>{
   })
 
   const tab = $derived.by(()=>{
+    const stateTab = store.state.ui.detailTab
     if (!item){ return stateTab }
     let character = null
     if (item.type === 'character'){ character = loadDB.db.character[item.characterID] }
-    const stateTab = store.state.ui.detailTab
     if (stateTab === 'gallery'){
       if (item.type === 'story'){
         if (item.subType === 'main'){ return 'gallery' }

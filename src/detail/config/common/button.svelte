@@ -3,7 +3,7 @@
 </script>
 
 {#if link}
-  <a href={link} class="btn" target="_blank" rel="noopener noreferrer" download={download || ''} onclick={(e)=>{
+  <a href={link} class="btn" target="_blank" rel="noopener noreferrer" download={download || null} onclick={(e)=>{
     if (import.meta.env.VITE_APPMODE === 'app'){
       Neutralino.os.open(link)
       e.preventDefault()

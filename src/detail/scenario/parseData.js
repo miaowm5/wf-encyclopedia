@@ -24,7 +24,7 @@ const parse = (data, special)=>{
         param = [item[41], item[42]]
       }else if (type === '5'){
         command = 'scene'
-        param = [item[0],item[1] === 'true',item[2] === 'true']
+        param = [item[1],item[2] === 'true',item[3] === 'true']
       }else if (type === '6'){
         command = 'face'
         param = [item[12],item[13],item[14],item[15] === 'true']

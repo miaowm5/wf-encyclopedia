@@ -1,6 +1,5 @@
 
 import { api } from './m5api'
-import store from '../store'
 
 let cdnRemote = {
   cdn: import.meta.env.VITE_CDN,
@@ -22,12 +21,12 @@ const main = (cdnType='cdn1', url = '', forceRemote=false)=>{
   return `${target}${url}`
 }
 
-const appInit = async ()=>{
+const appInit = async (onUpdaterTask = ()=>{})=>{
   initCDN()
   const updater = await new Promise((success)=>{
     api('/cdn/task.json', {
       success: (data)=>{
-        store.setDialog('appAssetsCheck', { target: data.cdn, force: true }, false)
+        onUpdaterTask(data.cdn)
         success(data.cdn)
       },
       fail: ()=>{ success() },

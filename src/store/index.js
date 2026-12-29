@@ -110,7 +110,9 @@ const setAppUpdater = (task)=>{
     state.extra = task
     setDialog(null)
   }else{
-    appInit().then(()=>{
+    appInit((target)=>{
+      setDialog('appAssetsCheck', { target, force: true }, false)
+    }).then(()=>{
       state.ui.page = 'home'
       setDialog(null)
       route.replace(`/config`, true)
