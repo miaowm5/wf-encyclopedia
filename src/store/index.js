@@ -137,6 +137,7 @@ const updateRoute = (data)=>{
     state.ui.listCategory = data.category
     state.ui.page = 'home'
   }else if (data.page === 'scenario'){
+    if (!document.title){ document.title = getI18n('main.sitename') }
     if (state.scenario){ return }
     let url = {
       character: 'story/character_story_quest/',
