@@ -192,30 +192,122 @@ const main = (characterParam, hasSpecialParam)=>{
     src = image.src
   }
   let timer = null
+  let gifWorker = null
+  let gifAbort = null
+  let gifBusy = false
+
+  const clearTimer = ()=>{
+    if (timer){
+      clearTimeout(timer)
+      timer = null
+    }
+  }
   const updateFrame = ()=>{
+    clearTimer()
+    if (!config || !play){ return }
     timer = setTimeout(()=>{
-      if (config && play){
-        currentFrame += 1
-        if (currentFrame >= config.movie[action].frame){ currentFrame = 0 }
-        refreshImage()
-      }
+      timer = null
+      if (!config || !play){ return }
+      currentFrame += 1
+      if (currentFrame >= config.movie[action].frame){ currentFrame = 0 }
+      refreshImage()
       updateFrame()
     }, speed)
   }
-  updateFrame()
-
-  let gifAbort = null
-  onDestroy(()=>{
-    clearTimeout(timer)
-    if (gifAbort){ gifAbort() }
+  $effect(()=>{
+    if (!config || !play){
+      clearTimer()
+      return
+    }
+    updateFrame()
+    return clearTimer
   })
 
-  const downloadGif = ()=>{
-    if (!config){ return }
+  onDestroy(()=>{
+    clearTimer()
+    if (gifAbort){ gifAbort() }
+    if (gifWorker){ gifWorker.terminate(); gifWorker = null }
+  })
+
+  const canUseGifWorker = ()=>{
+    return typeof Worker !== 'undefined' &&
+      typeof OffscreenCanvas !== 'undefined' &&
+      typeof createImageBitmap !== 'undefined'
+  }
+  const encodeGifInWorker = async (movie, gifScale, gifSpeed)=>{
+    const width = Math.round(movie.width * gifScale)
+    const height = Math.round(movie.height * gifScale)
+    const captures = movie.timeline2
+      .map(([id, duration])=>{
+        const image = getImageCache(movie, id)
+        return image ? { canvas: image.canvas, duration } : null
+      })
+      .filter(Boolean)
+    const frames = await Promise.all(captures.map(async (frame)=>{
+      return {
+        bitmap: await createImageBitmap(frame.canvas),
+        duration: frame.duration,
+      }
+    }))
+    return await new Promise((resolve, reject)=>{
+      const worker = new Worker(new URL('./generateGif.worker.js', import.meta.url), { type: 'module' })
+      gifWorker = worker
+      let settled = false
+      const finish = ()=>{
+        if (settled){ return false }
+        settled = true
+        gifAbort = null
+        if (gifWorker === worker){ gifWorker = null }
+        worker.terminate()
+        return true
+      }
+      gifAbort = ()=>{
+        if (!finish()){ return }
+        reject(new Error('GIF generation aborted'))
+      }
+      worker.onmessage = (event)=>{
+        if (!finish()){ return }
+        if (event.data?.error){
+          reject(new Error(event.data.error))
+        }else{
+          resolve(event.data.blob)
+        }
+      }
+      worker.onerror = (event)=>{
+        if (!finish()){ return }
+        reject(new Error(event.message || 'GIF worker failed'))
+      }
+      try{
+        worker.postMessage(
+          { frames, width, height, speed: gifSpeed },
+          frames.map((frame)=>frame.bitmap),
+        )
+      }catch(e){
+        finish()
+        reject(e)
+      }
+    })
+  }
+  const downloadGif = async ()=>{
+    if (gifBusy || !config){ return }
     let movie = config.movie[action]
     if (!movie){ return }
+    const gifScale = scale
+    const gifSpeed = speed
+    gifBusy = true
     try{
-      const blob = generateGif(movie, scale, speed, getImageCache)
+      let blob
+      if (canUseGifWorker()){
+        try{
+          blob = await encodeGifInWorker(movie, gifScale, gifSpeed)
+        }catch(e){
+          if (e.message === 'GIF generation aborted'){ throw e }
+          console.error(e)
+          blob = generateGif(movie, gifScale, gifSpeed, getImageCache)
+        }
+      }else{
+        blob = generateGif(movie, gifScale, gifSpeed, getImageCache)
+      }
       let url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url;
@@ -225,7 +317,9 @@ const main = (characterParam, hasSpecialParam)=>{
       a.remove()
       setTimeout(()=>{ URL.revokeObjectURL(url) }, 1000)
     }catch(e){
-      console.error(e)
+      if (e.message !== 'GIF generation aborted'){ console.error(e) }
+    }finally{
+      gifBusy = false
     }
   }
 

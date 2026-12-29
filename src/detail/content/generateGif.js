@@ -3,23 +3,11 @@ import { GIFEncoder, quantize, applyPalette } from 'gifenc'
 const TRANSPARENT_COLOR = [0, 255, 0]
 const BG_COLOR = [255, 255, 255]
 
-const generateGif = (movie, scale, speed, getImageCache)=>{
-  const width = Math.round(movie.width * scale)
-  const height = Math.round(movie.height * scale)
-  const frames = []
+const encodeGif = (frames, width, height, speed)=>{
   const colorMap = new Map()
 
-  for (const [id, duration] of movie.timeline2) {
-    const image = getImageCache(movie, id)
-
-    if (!image) { continue }
-    const canvas = document.createElement('canvas')
-    canvas.width = width
-    canvas.height = height
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })
-    ctx.imageSmoothingEnabled = false
-    ctx.drawImage(image.canvas, 0, 0, width, height)
-    const data = ctx.getImageData(0, 0, width, height).data
+  for (const frame of frames) {
+    const data = frame.data
 
     for (let i = 0; i < data.length; i += 4) {
       let r = data[i]
@@ -42,7 +30,6 @@ const generateGif = (movie, scale, speed, getImageCache)=>{
         if (!colorMap.has(key)){ colorMap.set(key, [r, g, b]) }
       }
     }
-    frames.push({ data, duration })
   }
 
   const tooManyColors = colorMap.size > 255
@@ -143,4 +130,27 @@ const generateGif = (movie, scale, speed, getImageCache)=>{
   return blob
 }
 
+const generateGif = (movie, scale, speed, getImageCache)=>{
+  const width = Math.round(movie.width * scale)
+  const height = Math.round(movie.height * scale)
+  const frames = []
+
+  for (const [id, duration] of movie.timeline2) {
+    const image = getImageCache(movie, id)
+
+    if (!image) { continue }
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(image.canvas, 0, 0, width, height)
+    const data = ctx.getImageData(0, 0, width, height).data
+    frames.push({ data, duration })
+  }
+
+  return encodeGif(frames, width, height, speed)
+}
+
+export { encodeGif }
 export default generateGif
