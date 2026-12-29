@@ -15,6 +15,7 @@ const playerLogic = (playList)=>{
     if (!sound){ return 0 }
     let current = sound.seek() || 0
     let duration = sound.duration()
+    if (!Number.isFinite(duration) || duration <= 0){ return 0 }
     let value = Math.max(0, Math.min(100, ((current) / duration ) * 100))
     return value
   }
@@ -28,14 +29,17 @@ const playerLogic = (playList)=>{
   }
   let initSeek = 0
   const changeSeek = (value)=>{
+    if (!Number.isFinite(value)){ return }
     if (!sound){ initSeek = value; return }
     const duration = sound.duration()
+    if (!Number.isFinite(duration) || duration <= 0){ return }
     sound.seek(Math.max(0, Math.min(duration, value * duration)))
     initSeek = 0
   }
 
   let cancelFunc = false
   let sound = null
+  let loadVersion = 0
   let currentPlay = $state(null)
   let howler = loadHowler(null)
   $effect(()=>{
@@ -45,9 +49,20 @@ const playerLogic = (playList)=>{
     sound = null
     currentPlay = current
     seek = 0
+    initSeek = 0
+    const version = ++loadVersion
     if (!currentPlay){ return }
     howler = loadHowler(cdn('cdn4', current), (howl)=>{
-      if (cancelFunc || !howl){ return }
+      if (cancelFunc || version !== loadVersion){ return }
+      if (!howl){
+        sound = null
+        currentPlay = null
+        seek = 0
+        initSeek = 0
+        howler.destroy()
+        store.jukebox.pause()
+        return
+      }
       sound = howl
       sound.on('play', ()=>{ registerSeek(true) })
       sound.on('pause', ()=>{ registerSeek(false) })

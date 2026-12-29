@@ -6,7 +6,7 @@
 
   const changeSeek = (e)=>{
     if (!songName[0]){ return }
-    const rect = e.srcElement.getBoundingClientRect()
+    const rect = e.currentTarget.getBoundingClientRect()
     const clickX = e.clientX - rect.left
     const percentage = clickX / rect.width
     player.setSeek(percentage)
