@@ -32,7 +32,7 @@ const main = ()=>{
       const result = {
         type: 'character',
         releated: [],
-        desc: [[characterText[2].split('\n')]],
+        desc: [characterText[2].split('\n')],
         title: characterText[0],
         characterID: id,
         storyID: character[8],

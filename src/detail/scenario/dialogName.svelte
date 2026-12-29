@@ -1,15 +1,10 @@
 <script>
-  import store from '../../store'
-
-  const { character } = $props()
-
-  const loadDB = store.database('story_character')
+  const { character, database } = $props()
 
   const name = $derived.by(()=>{
-    if (!loadDB.finish){ return [character, '#7c8574'] }
-    const database = loadDB.db.story_character
-    if (!database[character]){ return [character, '#7c8574'] }
-    return [database[character][0], `#${database[character][1].slice(2)}`]
+    const data = database?.[character]
+    if (!data){ return [character, '#7c8574'] }
+    return [data[0], `#${data[1].slice(2)}`]
   })
 </script>
 

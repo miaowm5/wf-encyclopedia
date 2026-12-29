@@ -23,7 +23,7 @@
     {#if item.command === "dialog"}
       <div class={[item.param[4] === '1' && 'leftDialog', item.param[4] === '3' && 'rightDialog']}>
         <div class="dialog">
-          <Name character={item.param[0]} />
+          <Name character={item.param[0]} database={loadDB.db.story_character} />
           <div class="dialogContent">
             {#each item.param[1].split('\\n') as lines}
               {#each lines.split('\n') as line}
